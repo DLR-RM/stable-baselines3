@@ -10,6 +10,8 @@
 ### New Features:
 - Added official support for Python 3.14
 
+- Added `squash_mean_actions` policy option for A2C/PPO to tanh-squash the mean of `DiagGaussianDistribution`
+
 ### Bug Fixes:
 
 ### [SB3-Contrib]

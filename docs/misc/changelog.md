@@ -126,6 +126,7 @@ We highly recommended you to upgrade to Python >= 3.11.
 ### New Features:
 
 - Added official support for Python 3.13
+- Added Prioritized Experience Replay for DQN (@AlexPasqua)
 
 ### Bug Fixes:
 

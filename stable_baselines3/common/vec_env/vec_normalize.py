@@ -312,6 +312,10 @@ class VecNormalize(VecEnvWrapper):
         """
         Loads a saved VecNormalize object.
 
+        Warning: the file is deserialized with ``pickle.load()``, which can execute
+        arbitrary code if the file was crafted by an attacker.
+        Only load files you saved yourself or that come from a trusted source.
+
         :param load_path: the path to load from.
         :param venv: the VecEnv to wrap.
         :return:

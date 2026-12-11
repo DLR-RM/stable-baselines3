@@ -168,6 +168,10 @@ class BaseModel(nn.Module):
         """
         Load model from path.
 
+        Warning: the file is deserialized with ``torch.load()``, ``weights_only=False``,
+        which can execute arbitrary code if the file was crafted by an attacker.
+        Only load files you saved yourself or that come from a trusted source.
+
         :param path:
         :param device: Device on which the policy should be loaded.
         :return:

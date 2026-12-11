@@ -7,6 +7,18 @@ exploration schedule, number of environments and observation/action space. This 
 use of trained agents without training, but it is not without its issues. Following describes the format
 used to save agents in SB3 along with its pros and shortcomings.
 
+:::{warning}
+**Security note: only use the loading functions with trusted files.**
+
+SB3 saved files (`.zip` models, `.pkl` files such as VecNormalize running statistics
+and replay buffers) contain serialized Python objects.
+The functions `BaseAlgorithm.load()`, `VecNormalize.load()`, `load_from_pkl()`
+(and `OffPolicyAlgorithm.load_replay_buffer()`) deserialize them with `pickle`,
+which can **execute arbitrary code** if the file was crafted by an attacker.
+Only use these functions with files you saved yourself or that come from a trusted source
+(for instance the official [SB3 models on the Hugging Face Hub](https://huggingface.co/sb3)).
+:::
+
 Terminology used in this page:
 
 - *parameters* refer to neural network parameters (also called "weights"). This is a dictionary

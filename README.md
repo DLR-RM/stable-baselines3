@@ -63,6 +63,14 @@ Documentation is available online: [https://stable-baselines3.readthedocs.io/](h
 
 Stable-Baselines3 has some integration with other libraries/services like Weights & Biases for experiment tracking or Hugging Face for storing/sharing trained models. You can find out more in the [dedicated section](https://stable-baselines3.readthedocs.io/en/master/guide/integrations.html) of the documentation.
 
+## Security
+
+> [!WARNING]
+> `BaseAlgorithm.load()`, `VecNormalize.load()` and `load_from_pkl()` are **not safe to use with untrusted files**.
+> Saved SB3 files (`.zip` models, `.pkl` files such as VecNormalize statistics or replay buffers) contain serialized Python objects that are deserialized with `pickle`, which can **execute arbitrary code** if the file was crafted by an attacker.
+> Only use these functions with files you saved yourself or that come from a trusted source (for instance the official [SB3 models on the Hugging Face Hub](https://huggingface.co/sb3)).
+> More details in the [saving and loading](https://stable-baselines3.readthedocs.io/en/master/guide/save_format.html) documentation.
+
 
 ## RL Baselines3 Zoo: A Training Framework for Stable Baselines3 Reinforcement Learning Agents
 

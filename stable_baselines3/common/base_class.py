@@ -655,6 +655,11 @@ class BaseAlgorithm(ABC):
         Warning: ``load`` re-creates the model from scratch, it does not update it in-place!
         For an in-place load use ``set_parameters`` instead.
 
+        Warning: loading a model from an untrusted source is not safe.
+        The saved file contains pickled objects that are deserialized with ``pickle``,
+        which can execute arbitrary code if the file was crafted by an attacker.
+        Only load models you trained yourself or that come from a trusted source.
+
         :param path: path to the file (or a file-like) where to
             load the agent from
         :param env: the new environment to run the loaded model on

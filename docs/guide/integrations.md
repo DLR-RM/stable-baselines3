@@ -49,13 +49,21 @@ Most of them are available via the RL Zoo.
 Official pre-trained models are saved in the SB3 organization on the hub: <https://huggingface.co/sb3>
 
 We wrote a tutorial on how to use 🤗 Hub and Stable-Baselines3
-[here](https://colab.research.google.com/github/huggingface/huggingface_sb3/blob/main/notebooks/sb3_huggingface.ipynb).
+[here](https://colab.research.google.com/github/Stable-Baselines-Team/huggingface_sb3/blob/main/notebooks/sb3_huggingface.ipynb).
 
 ### Installation
 
 ```bash
-pip install huggingface_sb3
+pip install sb3-team-hf-integration
 ```
+
+:::{warning}
+**`TRUST_REMOTE_CODE=True` is now required** when loading a model from the Hub.
+SB3 models are saved with pickle, which is not safe: an attacker could craft a malicious
+model file that executes arbitrary code when it is loaded.
+Only set `TRUST_REMOTE_CODE=True` for models you can trust
+(e.g. the official [SB3 organization on the Hub](https://huggingface.co/sb3)).
+:::
 
 :::{note}
 If you use the [RL Zoo](https://github.com/DLR-RM/rl-baselines3-zoo), pushing/loading models from the hub are already integrated:
@@ -86,7 +94,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.evaluation import evaluate_policy
 
 
-# Allow the use of `pickle.load()` when downloading model from the hub
+# Required to allow the use of `pickle.load()` when downloading model from the hub
 # Please make sure that the organization from which you download can be trusted
 os.environ["TRUST_REMOTE_CODE"] = "True"
 

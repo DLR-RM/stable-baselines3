@@ -244,6 +244,10 @@ class OffPolicyAlgorithm(BaseAlgorithm):
         """
         Load a replay buffer from a pickle file.
 
+        Warning: the file is deserialized with ``pickle.load()``, which can execute
+        arbitrary code if the file was crafted by an attacker.
+        Only load files you saved yourself or that come from a trusted source.
+
         :param path: Path to the pickled replay buffer.
         :param truncate_last_traj: When using ``HerReplayBuffer`` with online sampling:
             If set to ``True``, we assume that the last trajectory in the replay buffer was finished

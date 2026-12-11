@@ -361,6 +361,10 @@ def load_from_pkl(path: str | pathlib.Path | io.BufferedIOBase, verbose: int = 0
     Load an object from the path. If a suffix is provided in the path, it will use that suffix.
     If the path does not exist, it will attempt to load using the .pkl suffix.
 
+    Warning: the file is deserialized with ``pickle.load()``, which can execute
+    arbitrary code if the file was crafted by an attacker.
+    Only use this function with files you saved yourself or that come from a trusted source.
+
     :param path: the path to open.
         if save_path is a str or pathlib.Path and mode is "w", single dispatch ensures that the
         path actually exists. If path is a io.BufferedIOBase the path exists.
@@ -383,6 +387,11 @@ def load_from_zip_file(
 ) -> tuple[dict[str, Any] | None, TensorDict, TensorDict | None]:
     """
     Load model data from a .zip archive
+
+    Warning: the data stored in the archive contains pickled objects (via cloudpickle)
+    that are deserialized with ``pickle``, which can execute arbitrary code
+    if the file was crafted by an attacker.
+    Only use this function with files you saved yourself or that come from a trusted source.
 
     :param load_path: Where to load the model from
     :param load_data: Whether we should load and return data

@@ -22,9 +22,15 @@
 
 ### Others:
 
+- The Hugging Face integration package was renamed: it is now installed with `pip install sb3-team-hf-integration` (the import module remains `huggingface_sb3`)
+- `TRUST_REMOTE_CODE=True` is now required when loading a model from the Hugging Face Hub, as the saved files contain pickled objects
+
 ### Documentation:
 
 - Added an example for exporting policies to ExecuTorch, on CPU with XNNPACK and on GPU with TensorRT (@shoumikhin)
+- Added a security warning in the README, the saving and loading page and the docstrings of the load functions:
+  `BaseAlgorithm.load()`, `VecNormalize.load()` and `load_from_pkl()` use pickle deserialization
+  and should only be used with trusted files
 
 ## Release 2.9.2 (2026-10-26)
 

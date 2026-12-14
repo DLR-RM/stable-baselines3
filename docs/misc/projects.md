@@ -422,7 +422,7 @@ Github:
 
 ## sb3-to-mcu
 
-Export a trained Stable-Baselines3 policy to a single dependency-free C header for microcontrollers. Supports `MlpPolicy` for PPO, A2C, SAC, TD3 and DDPG, folds in `VecNormalize` observation normalization and the action post-processing, and int8-quantizes the weights so the policy fits in flash/RAM. A `--verify` command runs the generated C code and the original PyTorch policy on the same inputs and reports the max absolute error (typically ~3e-7), so the port can be trusted to match.
+Export a trained Stable-Baselines3 policy to a single dependency-free C header for microcontrollers. Supports `MlpPolicy` for PPO, A2C, SAC, TD3 and DDPG, includes the `VecNormalize` observation normalization and the action post-processing, and int8-quantizes the weights so the policy fits in flash/RAM. A `--verify` command runs the generated C code and the original PyTorch policy on the same inputs and reports the max absolute error (typically ~3e-7), so the port can be trusted to match.
 
 Author: Jasper Haas
 

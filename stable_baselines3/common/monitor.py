@@ -191,12 +191,13 @@ class ResultsWriter:
         filename = os.path.realpath(filename)
         # Create (if any) missing filename directories
         os.makedirs(os.path.dirname(filename), exist_ok=True)
+        write_header = override_existing or not os.path.exists(filename) or os.path.getsize(filename) == 0
         # Append mode when not overriding existing file
         mode = "w" if override_existing else "a"
         # Prevent newline issue on Windows, see GH issue #692
         self.file_handler = open(filename, f"{mode}t", newline="\n")
         self.logger = csv.DictWriter(self.file_handler, fieldnames=("r", "l", "t", *extra_keys))
-        if override_existing:
+        if write_header:
             self.file_handler.write(f"#{json.dumps(header)}\n")
             self.logger.writeheader()
 

@@ -17,6 +17,28 @@ from stable_baselines3.common.vec_env import SubprocVecEnv
 from stable_baselines3.her.goal_selection_strategy import GoalSelectionStrategy
 
 
+def test_reset_replay_buffer():
+    env = make_vec_env(BitFlippingEnv, n_envs=1)
+    replay_buffer = HerReplayBuffer(8, env.observation_space, env.action_space, env, device="cpu")
+    obs = env.reset()
+    action = np.array([0])
+    done = np.array([True])
+
+    replay_buffer.add(obs, obs, action, np.array([-1.0]), done, [{}])
+    assert replay_buffer.sample(4).dones.all()
+
+    replay_buffer.reset()
+    assert replay_buffer.size() == 0
+    with pytest.raises(RuntimeError, match="Unable to sample before the end of the first episode"):
+        replay_buffer.sample(4)
+
+    replay_buffer.add(obs, obs, action, np.array([1.0]), done, [{}])
+    batch = replay_buffer.sample(4)
+    assert batch.dones.all()
+    assert batch.rewards[0].item() == 1.0  # The first sample is not relabeled.
+    env.close()
+
+
 def test_import_error():
     with pytest.raises(ImportError) as excinfo:
         from stable_baselines3 import HER

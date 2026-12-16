@@ -198,7 +198,7 @@ class HerReplayBuffer(DictReplayBuffer):
         """
         # When the buffer is full, we rewrite on old episodes. We don't want to
         # sample incomplete episode transitions, so we have to eliminate some indexes.
-        is_valid = self.ep_length > 0
+        is_valid = self.ep_length[: self.size()] > 0
         if not np.any(is_valid):
             raise RuntimeError(
                 "Unable to sample before the end of the first episode. We recommend choosing a value "

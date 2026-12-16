@@ -11,6 +11,7 @@
 - Added official support for Python 3.14
 
 ### Bug Fixes:
+- Fixed `HerReplayBuffer.reset()` not resetting episode metadata, which allowed sampling stale transitions after a reset (@paksha)
 
 ### [SB3-Contrib]
 
@@ -22,6 +23,7 @@
 
 ### Others:
 
+- Sped up `HerReplayBuffer` sampling when the buffer is not full by only checking populated rows (@paksha)
 - The Hugging Face integration package was renamed: it is now installed with `pip install sb3-team-hf-integration` (the import module remains `huggingface_sb3`)
 - `TRUST_REMOTE_CODE=True` is now required when loading a model from the Hugging Face Hub, as the saved files contain pickled objects
 

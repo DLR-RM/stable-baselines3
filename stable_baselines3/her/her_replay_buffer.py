@@ -98,6 +98,11 @@ class HerReplayBuffer(DictReplayBuffer):
         self.ep_length = np.zeros((self.buffer_size, self.n_envs), dtype=np.int64)
         self._current_ep_start = np.zeros(self.n_envs, dtype=np.int64)
 
+    def reset(self) -> None:
+        super().reset()
+        self.ep_length.fill(0)
+        self._current_ep_start.fill(0)
+
     def __getstate__(self) -> dict[str, Any]:
         """
         Gets state for pickling.
@@ -193,7 +198,7 @@ class HerReplayBuffer(DictReplayBuffer):
         """
         # When the buffer is full, we rewrite on old episodes. We don't want to
         # sample incomplete episode transitions, so we have to eliminate some indexes.
-        is_valid = self.ep_length > 0
+        is_valid = self.ep_length[: self.size()] > 0
         if not np.any(is_valid):
             raise RuntimeError(
                 "Unable to sample before the end of the first episode. We recommend choosing a value "

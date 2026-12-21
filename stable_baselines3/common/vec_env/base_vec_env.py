@@ -66,7 +66,8 @@ class VecEnv(ABC):
         self.observation_space = observation_space
         self.action_space = action_space
         # store info returned by the reset method
-        self.reset_infos: list[dict[str, Any]] = [{} for _ in range(num_envs)]
+        if not isinstance(self, VecEnvWrapper):
+            self.reset_infos: list[dict[str, Any]] = [{} for _ in range(num_envs)]
         # seeds to be used in the next call to env.reset()
         self._seeds: list[int | None] = [None for _ in range(num_envs)]
         # options to be used in the next call to env.reset()
@@ -383,6 +384,14 @@ class VecEnvWrapper(VecEnv):
 
     def step_async(self, actions: np.ndarray) -> None:
         self.venv.step_async(actions)
+
+    @property
+    def reset_infos(self) -> list[dict[str, Any]]:
+        return self.venv.reset_infos
+
+    @reset_infos.setter
+    def reset_infos(self, value: list[dict[str, Any]]) -> None:
+        self.venv.reset_infos = value
 
     @abstractmethod
     def reset(self) -> VecEnvObs:

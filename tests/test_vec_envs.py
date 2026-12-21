@@ -13,7 +13,14 @@ from gymnasium import spaces
 from stable_baselines3 import PPO
 from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.monitor import Monitor
-from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecFrameStack, VecNormalize, VecVideoRecorder
+from stable_baselines3.common.vec_env import (
+    DummyVecEnv,
+    SubprocVecEnv,
+    VecFrameStack,
+    VecMonitor,
+    VecNormalize,
+    VecVideoRecorder,
+)
 
 try:
     import moviepy  # noqa: F401
@@ -427,6 +434,58 @@ def test_vecenv_wrapper_getattr():
         _ = double_wrapped.var_b
     with pytest.raises(AttributeError):  # should raise as does not exist
         _ = double_wrapped.nonexistent_attribute
+
+
+class ResetInfoEnv(gym.Env):
+    def __init__(self, max_steps: int = 1):
+        self.action_space = spaces.Discrete(2)
+        self.observation_space = spaces.Box(low=np.zeros(2, dtype=np.float32), high=np.ones(2, dtype=np.float32))
+        self.max_steps = max_steps
+        self.current_step = 0
+        self.reset_count = 0
+
+    def reset(self, *, seed: int | None = None, options: dict | None = None):
+        self.current_step = 0
+        self.reset_count += 1
+        return np.zeros(2, dtype=np.float32), {"reset_count": self.reset_count}
+
+    def step(self, action):
+        self.current_step += 1
+        terminated = self.current_step >= self.max_steps
+        return np.zeros(2, dtype=np.float32), 0.0, terminated, False, {}
+
+
+@pytest.mark.parametrize("vec_env_class", VEC_ENV_CLASSES)
+def test_vec_env_wrapper_reset_infos(vec_env_class):
+    """Test that VecEnvWrapper exposes reset_infos from the underlying VecEnv."""
+    base_env = vec_env_class([lambda: ResetInfoEnv(max_steps=1) for _ in range(N_ENVS)])
+
+    # Reset before wrapping to verify wrapping does not overwrite existing reset_infos
+    base_env.reset()
+    expected_reset_infos = [{"reset_count": 1} for _ in range(N_ENVS)]
+    assert list(base_env.reset_infos) == expected_reset_infos
+
+    monitored_env = VecMonitor(base_env)
+    wrapped_env = VecNormalize(monitored_env, norm_obs=True, norm_reward=False)
+    assert list(base_env.reset_infos) == expected_reset_infos
+    assert list(monitored_env.reset_infos) == expected_reset_infos
+    assert list(wrapped_env.reset_infos) == expected_reset_infos
+
+    # Explicit reset through wrappers
+    wrapped_env.reset()
+    expected_reset_infos = [{"reset_count": 2} for _ in range(N_ENVS)]
+    assert list(base_env.reset_infos) == expected_reset_infos
+    assert list(monitored_env.reset_infos) == expected_reset_infos
+    assert list(wrapped_env.reset_infos) == expected_reset_infos
+
+    # Automatic reset triggered by step()
+    wrapped_env.step(np.zeros(N_ENVS, dtype=np.int64))
+    expected_reset_infos = [{"reset_count": 3} for _ in range(N_ENVS)]
+    assert list(base_env.reset_infos) == expected_reset_infos
+    assert list(monitored_env.reset_infos) == expected_reset_infos
+    assert list(wrapped_env.reset_infos) == expected_reset_infos
+
+    wrapped_env.close()
 
 
 def test_framestack_vecenv():

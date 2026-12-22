@@ -68,18 +68,24 @@ class DummyVecEnv(VecEnv):
             if self.buf_dones[env_idx]:
                 # save final observation where user can get it, then reset
                 self.buf_infos[env_idx]["terminal_observation"] = obs
-                obs, self.reset_infos[env_idx] = self.envs[env_idx].reset()
+                obs = self._reset_env(env_idx)
             self._save_obs(env_idx, obs)
         return (self._obs_from_buf(), np.copy(self.buf_rews), np.copy(self.buf_dones), deepcopy(self.buf_infos))
 
+    def _reset_env(self, env_idx: int) -> VecEnvObs:
+        maybe_options = {"options": self._options[env_idx]} if self._options[env_idx] else {}
+        obs, self.reset_infos[env_idx] = self.envs[env_idx].reset(
+            seed=self._seeds[env_idx], **maybe_options
+        )
+        # Seeds and options are only used once
+        self._seeds[env_idx] = None
+        self._options[env_idx] = {}
+        return obs
+
     def reset(self) -> VecEnvObs:
         for env_idx in range(self.num_envs):
-            maybe_options = {"options": self._options[env_idx]} if self._options[env_idx] else {}
-            obs, self.reset_infos[env_idx] = self.envs[env_idx].reset(seed=self._seeds[env_idx], **maybe_options)
+            obs = self._reset_env(env_idx)
             self._save_obs(env_idx, obs)
-        # Seeds and options are only used once
-        self._reset_seeds()
-        self._reset_options()
         return self._obs_from_buf()
 
     def close(self) -> None:

@@ -215,6 +215,29 @@ def test_vecenv_custom_calls(vec_env_class, vec_env_wrapper):
     vec_env.close()
 
 
+def test_dummy_vecenv_autoreset_uses_options_and_seed():
+    """Auto-reset during step must consume pending seeds and options."""
+    env = DummyVecEnv([lambda: CustomGymEnv(spaces.Box(low=0, high=1, shape=(1,), dtype=np.float32))])
+    env.reset()
+    options = {"opt": 1}
+    env.seed(123)
+    env.set_options(options)
+
+    action = np.zeros((1, 1), dtype=np.float32)
+    for _ in range(4):
+        env.step(action)
+
+    assert env.get_attr("current_options") == [options]
+
+    # The pending options were consumed by the auto-reset.
+    env.step(action)
+    for _ in range(3):
+        env.step(action)
+    assert env.get_attr("current_options") == [None]
+
+    env.close()
+
+
 class StepEnv(gym.Env):
     def __init__(self, max_steps):
         """Gym environment for testing that terminal observation is inserted

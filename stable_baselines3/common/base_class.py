@@ -7,7 +7,7 @@ import warnings
 from abc import ABC, abstractmethod
 from collections import deque
 from collections.abc import Iterable
-from typing import Any, ClassVar, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 import gymnasium as gym
 import numpy as np
@@ -96,7 +96,8 @@ class BaseAlgorithm(ABC):
 
     # Policy aliases (see _get_policy_from_name())
     policy_aliases: ClassVar[dict[str, type[BasePolicy]]] = {}
-    policy: BasePolicy
+    if TYPE_CHECKING:
+        policy: BasePolicy
     observation_space: spaces.Space
     action_space: spaces.Space
     n_envs: int

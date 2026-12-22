@@ -1,4 +1,4 @@
-from typing import Any, ClassVar, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 import numpy as np
 import torch as th
@@ -74,7 +74,8 @@ class TD3(OffPolicyAlgorithm):
         "CnnPolicy": CnnPolicy,
         "MultiInputPolicy": MultiInputPolicy,
     }
-    policy: TD3Policy
+    if TYPE_CHECKING:
+        policy: TD3Policy
     actor: Actor
     actor_target: Actor
     critic: ContinuousCritic

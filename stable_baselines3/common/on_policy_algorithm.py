@@ -1,7 +1,7 @@
 import sys
 import time
 import warnings
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import numpy as np
 import torch as th
@@ -56,7 +56,8 @@ class OnPolicyAlgorithm(BaseAlgorithm):
     """
 
     rollout_buffer: RolloutBuffer
-    policy: ActorCriticPolicy
+    if TYPE_CHECKING:
+        policy: ActorCriticPolicy
 
     def __init__(
         self,

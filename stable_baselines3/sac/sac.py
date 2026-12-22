@@ -1,4 +1,4 @@
-from typing import Any, ClassVar, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 import numpy as np
 import torch as th
@@ -86,7 +86,8 @@ class SAC(OffPolicyAlgorithm):
         "CnnPolicy": CnnPolicy,
         "MultiInputPolicy": MultiInputPolicy,
     }
-    policy: SACPolicy
+    if TYPE_CHECKING:
+        policy: SACPolicy
     actor: Actor
     critic: ContinuousCritic
     critic_target: ContinuousCritic

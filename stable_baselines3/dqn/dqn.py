@@ -1,5 +1,5 @@
 import warnings
-from typing import Any, ClassVar, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 import numpy as np
 import torch as th
@@ -75,7 +75,8 @@ class DQN(OffPolicyAlgorithm):
     exploration_schedule: Schedule
     q_net: QNetwork
     q_net_target: QNetwork
-    policy: DQNPolicy
+    if TYPE_CHECKING:
+        policy: DQNPolicy
 
     def __init__(
         self,

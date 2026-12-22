@@ -690,3 +690,31 @@ def test_video_recorder(tmp_path):
     assert len(video_files) == 2
     assert "agent-CartPole-v1-step-65-to-step-75.mp4" in video_files[0]
     assert "agent-CartPole-v1-step-0-to-step-10.mp4" in video_files[1]
+
+
+def test_subproc_worker_inherits_cuda_device(monkeypatch):
+    """SubprocVecEnv workers switch to the parent's current CUDA device."""
+    from stable_baselines3.common.vec_env import subproc_vec_env
+    from stable_baselines3.common.vec_env.base_vec_env import CloudpickleWrapper
+
+    monkeypatch.setattr(subproc_vec_env.th.cuda, "set_device", lambda device: calls.append(device))
+    calls = []
+
+    class FakeRemote:
+        def recv(self):
+            return "close", None
+
+        def close(self):
+            pass
+
+    class FakeParent:
+        def close(self):
+            pass
+
+    subproc_vec_env._worker(
+        FakeRemote(),
+        FakeParent(),
+        CloudpickleWrapper(lambda: gym.make("CartPole-v1")),
+        cuda_device=3,
+    )
+    assert calls == [3]

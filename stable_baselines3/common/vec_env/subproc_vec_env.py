@@ -5,6 +5,7 @@ from typing import Any
 
 import gymnasium as gym
 import numpy as np
+import torch as th
 from gymnasium import spaces
 
 from stable_baselines3.common.vec_env.base_vec_env import (
@@ -17,15 +18,27 @@ from stable_baselines3.common.vec_env.base_vec_env import (
 from stable_baselines3.common.vec_env.patch_gym import _patch_env
 
 
+def _get_parent_cuda_device() -> int | None:
+    """Return the parent process's current CUDA device, if CUDA is available."""
+    if not th.cuda.is_available():
+        return None
+    return th.cuda.current_device()
+
+
 def _worker(  # noqa: C901
     remote: mp.connection.Connection,
     parent_remote: mp.connection.Connection,
     env_fn_wrapper: CloudpickleWrapper,
+    cuda_device: int | None = None,
 ) -> None:
     # Import here to avoid a circular import
     from stable_baselines3.common.env_util import is_wrapped
 
     parent_remote.close()
+    if cuda_device is not None:
+        # Spawned workers start on the default CUDA device; inherit the
+        # parent's selected device before creating any environments.
+        th.cuda.set_device(cuda_device)
     env = _patch_env(env_fn_wrapper.var())
     reset_info: dict[str, Any] | None = {}
     while True:
@@ -115,8 +128,9 @@ class SubprocVecEnv(VecEnv):
 
         self.remotes, self.work_remotes = zip(*[ctx.Pipe() for _ in range(n_envs)], strict=True)
         self.processes = []
+        cuda_device = _get_parent_cuda_device()
         for work_remote, remote, env_fn in zip(self.work_remotes, self.remotes, env_fns, strict=True):
-            args = (work_remote, remote, CloudpickleWrapper(env_fn))
+            args = (work_remote, remote, CloudpickleWrapper(env_fn), cuda_device)
             # daemon=True: if the main process crashes, we should not cause things to hang
             process = ctx.Process(target=_worker, args=args, daemon=True)  # type: ignore[attr-defined]
             process.start()

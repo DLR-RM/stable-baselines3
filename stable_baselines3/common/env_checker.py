@@ -267,6 +267,10 @@ def _check_obs(obs: tuple | dict | np.ndarray | int, observation_space: spaces.S
         # `sample()` will return a np.int64 instead of an int
         assert np.issubdtype(type(obs), np.integer), f"The observation returned by `{method_name}()` method must be an int"
     elif _is_numpy_array_space(observation_space):
+        if not isinstance(obs, np.ndarray) and hasattr(obs, "__array__"):
+            # Accept array-like observations such as Gymnasium's LazyFrames
+            # returned by FrameStackObservation.
+            obs = np.asarray(obs)
         assert isinstance(obs, np.ndarray), f"The observation returned by `{method_name}()` method must be a numpy array"
 
     # Additional checks for numpy arrays, so the error message is clearer (see GH#1399)

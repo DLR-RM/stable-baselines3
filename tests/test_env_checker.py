@@ -271,3 +271,9 @@ def test_check_env_oneof():
 
     with pytest.warns(Warning, match=r"OneOf.*not supported"):
         check_env(env, warn=True)
+
+
+def test_check_env_frame_stack_observation():
+    env = gym.make("CartPole-v1")
+    env = gym.wrappers.FrameStackObservation(env, stack_size=2)
+    check_env(env, warn=False)
